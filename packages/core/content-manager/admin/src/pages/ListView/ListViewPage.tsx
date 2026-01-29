@@ -110,7 +110,7 @@ const ListViewPage = () => {
 
   const params = React.useMemo(() => buildValidParams(query), [query]);
 
-  const { data, error, isFetching } = useGetAllDocumentsQuery({
+  const { data, error, isLoading, isFetching } = useGetAllDocumentsQuery({
     model,
     params,
   });
@@ -204,7 +204,7 @@ const ListViewPage = () => {
     model,
   ]);
 
-  if (isFetching) {
+  if (isLoading) {
     return <Page.Loading />;
   }
 
@@ -232,12 +232,18 @@ const ListViewPage = () => {
       <>
         <tours.contentManager.Introduction>
           {/* Invisible Anchor */}
-          <Box paddingTop={5} />
+          <Box />
         </tours.contentManager.Introduction>
         <Page.Main>
           <Page.Title>{`${contentTypeTitle}`}</Page.Title>
           <LayoutsHeaderCustom
-            primaryAction={canCreate ? <CreateButton /> : null}
+            primaryAction={
+              canCreate ? (
+                <tours.contentManager.CreateNewEntry>
+                  <CreateButton />
+                </tours.contentManager.CreateNewEntry>
+              ) : null
+            }
             subtitle={formatMessage(
               {
                 id: getTranslation('pages.ListView.header-subtitle'),
@@ -264,7 +270,6 @@ const ListViewPage = () => {
               <>
                 {list.settings.searchable && (
                   <SearchInput
-                    disabled={results.length === 0}
                     label={formatMessage(
                       { id: 'app.component.search.label', defaultMessage: 'Search for {target}' },
                       { target: contentTypeTitle }
@@ -276,16 +281,20 @@ const ListViewPage = () => {
                     trackedEvent="didSearch"
                   />
                 )}
-                {list.settings.filterable && schema ? (
-                  <Filters disabled={results.length === 0} schema={schema} />
-                ) : null}
+                {list.settings.filterable && schema ? <Filters schema={schema} /> : null}
               </>
             }
           />
           <Layouts.Content>
             <Box background="neutral0" shadow="filterShadow" hasRadius>
               <EmptyStateLayout
-                action={canCreate ? <CreateButton variant="secondary" /> : null}
+                action={
+                  canCreate && (
+                    <Box>
+                      <CreateButton variant="secondary" />
+                    </Box>
+                  )
+                }
                 content={formatMessage({
                   id: 'app.components.EmptyStateLayout.content-document',
                   defaultMessage: 'No content found',
@@ -304,12 +313,18 @@ const ListViewPage = () => {
     <>
       <tours.contentManager.Introduction>
         {/* Invisible Anchor */}
-        <Box paddingTop={5} />
+        <Box />
       </tours.contentManager.Introduction>
       <Page.Main>
         <Page.Title>{`${contentTypeTitle}`}</Page.Title>
         <LayoutsHeaderCustom
-          primaryAction={canCreate ? <CreateButton /> : null}
+          primaryAction={
+            canCreate ? (
+              <tours.contentManager.CreateNewEntry>
+                <CreateButton />
+              </tours.contentManager.CreateNewEntry>
+            ) : null
+          }
           subtitle={formatMessage(
             {
               id: getTranslation('pages.ListView.header-subtitle'),
@@ -496,7 +511,7 @@ const CreateButton = ({ variant }: CreateButtonProps) => {
         search: stringify({ plugins: query.plugins }),
       }}
       minWidth="max-content"
-      marginLeft={2}
+      fullWidth
     >
       {formatMessage({
         id: getTranslation('HeaderLayout.button.label-add-entry'),
